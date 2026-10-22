@@ -1,0 +1,28 @@
+# Private source documents, exported invoices, and analysis snapshots
+/sources/
+/outputs/
+/.tmp_invoice_analysis/
+/.github-sync/
+*.xlsx
+*.xls
+*.csv
+*.docx
+*.pdf
+*.zip
+
+# Local credentials and generated runtime artifacts
+.env
+.env.*
+!.env.example
+**/.venv/
+**/.build/
+**/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+*.so
+.DS_Store
+invoice-cleaner/dist/
+
+# Old sample snapshots; production loads these lists from Jiandaoyun
+invoice-cleaner/config/buyer_names.json
+invoice-cleaner/config/supplier_names.json
