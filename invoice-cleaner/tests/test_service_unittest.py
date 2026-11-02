@@ -17,6 +17,7 @@ from invoice_cleaner.settings import Settings
 class FakeClient:
     def __init__(self) -> None:
         self.created: dict[str, list[dict[str, object]]] = {}
+        self.workflow_calls: list[tuple[str, bool]] = []
 
     def list_data(self, entry_id: str, **kwargs: object) -> list[dict[str, object]]:
         return []
@@ -27,8 +28,10 @@ class FakeClient:
         data_list: list[dict[str, object]],
         *,
         transaction_id_prefix: str,
+        is_start_workflow: bool = False,
     ) -> list[str]:
         self.created.setdefault(entry_id, []).extend(data_list)
+        self.workflow_calls.append((entry_id, is_start_workflow))
         return [f"id-{index}" for index in range(len(data_list))]
 
 
@@ -151,6 +154,8 @@ class ServiceFileTests(unittest.TestCase):
         self.assertEqual(formal[0][CONTROL["invoice_line_order"]]["value"], 2)
         self.assertEqual(filtered[0][CONTROL["invoice_line_order"]]["value"], 1)
         self.assertEqual(filtered[0][CLEAN["chinese_name"]]["value"], "运费")
+        self.assertIn((DETAIL_FORM_ID, True), client.workflow_calls)
+        self.assertIn((FILTERED_FORM_ID, False), client.workflow_calls)
 
     def test_invalid_file_can_write_failure_summary(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -246,6 +251,7 @@ class ServiceFileTests(unittest.TestCase):
         self.assertEqual(result.counters.invoice_duplicate, 1)
         self.assertEqual(len(client.created[DUPLICATE_FORM_ID]), 1)
         self.assertNotIn(FILTERED_FORM_ID, client.created)
+        self.assertEqual(client.workflow_calls, [(DUPLICATE_FORM_ID, False)])
 
 
 if __name__ == "__main__":

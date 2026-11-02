@@ -399,7 +399,10 @@ def process_file(
                     uuid.NAMESPACE_URL,
                     f"{batch_id}:{entry_id}:{attachment.order}",
                 ).hex
-                client.batch_create(entry_id, rows, transaction_id_prefix=tx)
+                client.batch_create(
+                    entry_id, rows, transaction_id_prefix=tx,
+                    is_start_workflow=(entry_id == DETAIL_FORM_ID),
+                )
 
         counters.line_abnormal = abnormal
         counters.validate()

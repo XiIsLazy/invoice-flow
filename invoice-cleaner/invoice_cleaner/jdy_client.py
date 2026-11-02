@@ -105,6 +105,7 @@ class JiandaoyunClient:
         data_list: list[dict[str, Any]],
         *,
         transaction_id_prefix: str,
+        is_start_workflow: bool = False,
     ) -> list[str]:
         success_ids: list[str] = []
         for chunk_index in range(0, len(data_list), 100):
@@ -117,7 +118,7 @@ class JiandaoyunClient:
                     "entry_id": entry_id,
                     "transaction_id": transaction_id,
                     "data_list": chunk,
-                    "is_start_workflow": False,
+                    "is_start_workflow": is_start_workflow,
                 },
             )
             result = payload.get("data", payload)

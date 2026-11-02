@@ -39,6 +39,20 @@ class JiandaoyunClientTests(unittest.TestCase):
         client = JiandaoyunClient("secret", "app", session=session)  # type: ignore[arg-type]
         ids = client.batch_create("entry", [{"field": {"value": "x"}}], transaction_id_prefix="tx")
         self.assertEqual(ids, ["created-1"])
+        self.assertFalse(session.calls[0]["json"]["is_start_workflow"])
+
+    def test_workflow_flag_is_true_for_every_batch_chunk(self) -> None:
+        session = FakeSession([
+            FakeResponse(200, {"success_count":100,"success_ids":[str(i) for i in range(100)]}),
+            FakeResponse(200, {"success_count":1,"success_ids":["100"]}),
+        ])
+        client = JiandaoyunClient("secret", "app", session=session)
+        ids = client.batch_create("formal", [{"field":{"value":i}} for i in range(101)],
+                                  transaction_id_prefix="stable-tx", is_start_workflow=True)
+        self.assertEqual(len(ids),101)
+        self.assertTrue(all(call["json"]["is_start_workflow"] is True for call in session.calls))
+        self.assertEqual([call["json"]["transaction_id"] for call in session.calls],
+                         ["stable-tx-0000","stable-tx-0001"])
 
     def test_permanent_client_error_is_not_retried(self) -> None:
         session = FakeSession([FakeResponse(400, {}, "bad request")])
